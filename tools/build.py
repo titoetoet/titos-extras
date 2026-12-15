@@ -94,7 +94,7 @@ def check(kind, pack_id, folder):
         errors.append(f"{files_dir}: nothing in it")
     for n in names:
         if not allowed(kind, n):
-            errors.append(f"{files_dir}/{n}: not something a pack of {kind} can bring (see README.md)")
+            errors.append(f"{files_dir}/{n}: not something a pack of {kind} can bring (see CONTRIBUTING.md)")
         elif n.lower().endswith(".svg"):
             with open(os.path.join(files_dir, n), encoding="utf-8", errors="replace") as f:
                 m = SVG_FORBIDDEN.search(f.read())
