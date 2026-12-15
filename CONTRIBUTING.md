@@ -36,10 +36,11 @@ min_build = 0                      # tùy chọn: build Titos thấp nhất dùn
 
 | `kind` | Trong `files/` | Cài vào (trên Kindle) | Chọn ở |
 |---|---|---|---|
-| `icons` | `ui-*.svg` (tên như `assets/icons` của Titos), `art-*.png` cho layout Wibu | `/mnt/us/icons/<id>/` | Home → Icons |
+| `icons` | `ui-*.svg` (tên như `assets/icons` của Titos), `art-*.png` cho layout Wibu | `/mnt/us/icons/<id>/` | Home → Appearance → Icons |
 | `fonts` | `*.ttf`, `*.otf` (một tầng thư mục con được phép) | `/mnt/us/fonts/<id>/` | Display của trình đọc, Typeface |
-| `pictures` | `home/*.png…` (ảnh nền Home), `sleep/*.png…` (màn hình ngủ) | `/mnt/us/wallpapers/home/`, `…/sleep/` | Home → Home picture; Resting → Sleep screen |
-| `themes` | `theme.toml`, và tranh riêng của theme trong `home/`, `sleep/` | `/mnt/us/.titos-extras/themes/<id>/` | Home → Theme |
+| `pictures` | `home/*.png…` (ảnh nền Home), `sleep/*.png…` (màn hình ngủ) | `/mnt/us/wallpapers/home/`, `…/sleep/` | Home → Appearance → Home picture / Sleep screen |
+| `layouts` | `layout.toml` | `/mnt/us/.titos-extras/layouts/<id>/` | Home → Appearance → Home layout |
+| `themes` | `theme.toml`, và tranh riêng của theme trong `home/`, `sleep/` | `/mnt/us/.titos-extras/themes/<id>/` | Home → Appearance → Theme |
 
 File giấy phép (`*.txt`, `*.md`, `LICENSE`, `OFL`) được phép ở mọi gói. File khác loại thì build
 báo lỗi (Titos cũng sẽ bỏ qua nó).
@@ -53,7 +54,7 @@ không ghi thì giữ nguyên của người dùng.
 requires = ["wibu", "literata"]   # id các gói trong repo này
 
 [settings]
-layout = "wibu"                   # classic | dashboard | wibu
+layout = "wibu"                   # classic | dashboard | wibu | id một gói layout (phải có trong requires)
 icons = "wibu"                    # id một icon pack (phải có trong requires), hoặc "default"
 system-font = "noto-sans"         # noto-sans | noto-serif | libertinus | sf-pro | segoe-ui
 reading-font = "Literata"         # tên họ font dùng cho sách
@@ -65,6 +66,42 @@ dark-mode = false
 `tools/build.py` kiểm tra file này (gói trong `requires` có tồn tại, layout và font hợp lệ,
 tranh có trong theme). Trên Kindle, lần đầu chọn theme thì cài đặt cũ được lưu lại; **Titos' own
 look** trả lại chúng.
+
+### Layout
+
+`files/layout.toml` đặt các thẻ của màn Home: các hàng từ trên xuống, mỗi hàng chia thành các
+khối từ trái sang phải. Layout **không mang tranh**: tranh nền là Home picture, tranh trong thẻ
+lấy từ icon pack. Muốn layout đi kèm tranh thì làm một theme gồm cả hai.
+
+```toml
+name = "Bookworm"
+description = "A large current book, the library beside the week's reading"
+style = "plain"            # plain | wibu
+margin = 40                # pixel của Oasis 3 (1264 × 1680)
+gap = 24
+
+[[row]]
+height = 520               # pixel, hoặc "rest" (phần còn lại)
+blocks = [{ kind = "reading" }]
+
+[[row]]
+blocks = [
+  { kind = "library", width = 58 },          # % bề ngang
+  { kind = "column", blocks = [
+    { kind = "activity", height = 360 },
+    { kind = "recent", min-height = 220 },   # thiếu chỗ thì bỏ
+  ] },
+]
+```
+
+Các khối: `greeting`, `banner`, `reading`, `shortcuts`, `library`, `activity`, `recent`,
+`suggestions`, `art`, `space`, `column`, `card`. Ý nghĩa từng khóa: `docs/titos/LAYOUTS.md` trong
+repo Titos. `tools/build.py` kiểm tra file này giống như Titos, và chép nó vào `index.json`
+(`sketch`) để Settings vẽ bản phác trước khi tải. Id không được trùng `classic`, `dashboard`,
+`wibu`. Ghi `min_build = 1614` trong `pack.toml` (bản Titos đầu tiên đọc được layout).
+
+Thử trước trên giả lập của Titos: chép `layout.toml` vào `<thư mục>/<id>/`, rồi chạy Titos với
+`TITOS_LAYOUTS=<thư mục>` và `layout = "<id>"` trong `[home]` của titos.toml.
 
 Quy định cho icon: xem `docs/icon-packs/wibu-brief.md` trong repo Titos (SVG 24×24, chỉ hình
 khối đen trắng, không chữ, không ảnh nhúng, không style). `tools/build.py` từ chối SVG có

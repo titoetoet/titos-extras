@@ -24,8 +24,18 @@ import tomllib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKS = os.path.join(ROOT, "packs")
 FORMAT = 1
-KINDS = ("themes", "icons", "fonts", "pictures")
+KINDS = ("themes", "layouts", "icons", "fonts", "pictures")
+# Titos' own layouts: a layout pack can't take their names.
 LAYOUTS = ("classic", "dashboard", "wibu")
+# What a layout's file holds (ui::home_layout in titoetoet/titos, docs/titos/LAYOUTS.md).
+BLOCKS = ("greeting", "banner", "reading", "shortcuts", "library", "activity", "recent", "suggestions",
+          "art", "space", "column", "card")
+ART_SLOTS = ("banner", "reading", "insights", "suggestions", "corner")
+SHORTCUTS = ("calendar", "notes", "sudoku", "flashcards", "files", "transfer",
+             "folders", "highlights", "annotations", "history", "collections", "insights")
+LAYOUT_KEYS = ("name", "description", "style", "margin", "gap", "top", "bottom", "corner-art", "row")
+ROW_KEYS = ("height", "min-height", "gap", "blocks")
+BLOCK_KEYS = ("kind", "width", "height", "min-height", "heading", "art", "apps", "icons-only", "filters", "blocks")
 SYSTEM_FONTS = ("noto-sans", "noto-serif", "libertinus", "sf-pro", "segoe-ui")
 THEME_SETTINGS = ("layout", "icons", "system-font", "reading-font", "home-picture", "sleep-screen", "dark-mode")
 MAX_SIZE = 256 * 1024 * 1024
@@ -56,7 +66,89 @@ def allowed(kind, name):
         return picture
     if kind == "themes":
         return (len(parts) == 1 and (base == "theme.toml" or is_license(name))) or picture
+    if kind == "layouts":
+        return len(parts) == 1 and (base == "layout.toml" or is_license(name))
     return False
+
+
+def check_layout(folder, names):
+    """layout.toml: what Titos reads (ui::home_layout::parse). Returns its text and the errors."""
+    path = os.path.join(folder, "files", "layout.toml")
+    if "layout.toml" not in names:
+        return None, [f"{folder}/files: a layout needs layout.toml"]
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    try:
+        t = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
+        return None, [f"{path}: {e}"]
+    errors = []
+    if os.path.basename(folder) in LAYOUTS:
+        errors.append(f"{folder}: {os.path.basename(folder)} is one of Titos' own layouts: choose another id")
+    for k in t:
+        if k not in LAYOUT_KEYS:
+            errors.append(f"{path}: `{k}` isn't known ({', '.join(LAYOUT_KEYS)})")
+    if not isinstance(t.get("name"), str) or not t["name"].strip():
+        errors.append(f"{path}: `name` is missing")
+    if t.get("style", "plain") not in ("plain", "wibu"):
+        errors.append(f"{path}: style is plain or wibu")
+    for k in ("margin", "gap", "top", "bottom"):
+        if k in t and not isinstance(t[k], (int, float)):
+            errors.append(f"{path}: {k} is a number of pixels")
+
+    def height(v, where):
+        if not (v == "rest" or (isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0)):
+            errors.append(f"{path}: {where}: height is a number of pixels or \"rest\"")
+
+    def block(b, where, depth):
+        if not isinstance(b, dict):
+            errors.append(f"{path}: {where}: a block is {{ kind = … }}")
+            return
+        for k in b:
+            if k not in BLOCK_KEYS:
+                errors.append(f"{path}: {where}: `{k}` isn't known ({', '.join(BLOCK_KEYS)})")
+        kind = b.get("kind")
+        if kind not in BLOCKS:
+            errors.append(f"{path}: {where}: kind is one of {', '.join(BLOCKS)}")
+        if "width" in b and not (isinstance(b["width"], (int, float)) and 1 <= b["width"] <= 100):
+            errors.append(f"{path}: {where}: width is a percentage, 1 to 100")
+        if "height" in b:
+            height(b["height"], where)
+        if "art" in b and b["art"] not in ART_SLOTS:
+            errors.append(f"{path}: {where}: art is one of {', '.join(ART_SLOTS)}")
+        if kind == "art" and "art" not in b:
+            errors.append(f"{path}: {where}: a drawing needs `art`")
+        for a in b.get("apps", []):
+            if a not in SHORTCUTS:
+                errors.append(f"{path}: {where}: “{a}” isn't a shortcut ({', '.join(SHORTCUTS)})")
+        inner = b.get("blocks", [])
+        if kind in ("column", "card") and not inner:
+            errors.append(f"{path}: {where}: an empty {kind}")
+        if kind not in ("column", "card") and inner:
+            errors.append(f"{path}: {where}: only a column or a card holds blocks")
+        if depth > 3:
+            errors.append(f"{path}: {where}: blocks nested too deep")
+        for i, c in enumerate(inner):
+            block(c, f"{where} block {i + 1}", depth + 1)
+
+    rows = t.get("row", [])
+    if not rows:
+        errors.append(f"{path}: no [[row]]")
+    for i, row in enumerate(rows):
+        where = f"row {i + 1}"
+        for k in row:
+            if k not in ROW_KEYS:
+                errors.append(f"{path}: {where}: `{k}` isn't known ({', '.join(ROW_KEYS)})")
+        if "height" in row:
+            height(row["height"], where)
+        blocks = row.get("blocks", [])
+        if not blocks:
+            errors.append(f"{path}: {where}: no blocks")
+        if sum(b.get("width", 0) for b in blocks if isinstance(b, dict)) > 100:
+            errors.append(f"{path}: {where}: wider than 100%")
+        for j, b in enumerate(blocks):
+            block(b, f"{where} block {j + 1}", 0)
+    return text, errors
 
 
 def check_theme(folder, names, all_ids):
@@ -77,8 +169,8 @@ def check_theme(folder, names, all_ids):
     for k in s:
         if k not in THEME_SETTINGS:
             errors.append(f"{path}: `{k}` isn't a setting a theme sets ({', '.join(THEME_SETTINGS)})")
-    if "layout" in s and s["layout"] not in LAYOUTS:
-        errors.append(f"{path}: layout is one of {', '.join(LAYOUTS)}")
+    if "layout" in s and s["layout"] not in LAYOUTS and s["layout"] not in t.get("requires", []):
+        errors.append(f"{path}: layout is one of {', '.join(LAYOUTS)}, or a layout pack's id in `requires` too")
     if "system-font" in s and s["system-font"] not in SYSTEM_FONTS:
         errors.append(f"{path}: system-font is one of {', '.join(SYSTEM_FONTS)}")
     if "icons" in s and s["icons"] != "default" and s["icons"] not in t.get("requires", []):
@@ -197,6 +289,10 @@ def main(argv):
         meta, names, errs = check(kind, pack_id, folder)
         if kind == "themes" and names is not None:
             errs += check_theme(folder, names, all_ids)
+        sketch = None
+        if kind == "layouts" and names is not None:
+            sketch, layout_errs = check_layout(folder, names)
+            errs += layout_errs
         errors += errs
         if errs or only_check:
             continue
@@ -220,6 +316,9 @@ def main(argv):
             "files": len([n for n in names if not is_license(n)]),
             "min_build": int(meta.get("min_build", 0)),
         })
+        # Settings draws a layout before it's downloaded.
+        if sketch is not None:
+            entries[-1]["sketch"] = sketch
     if errors:
         for e in errors:
             print("error:", os.path.relpath(e, ROOT) if os.path.isabs(e) else e, file=sys.stderr)

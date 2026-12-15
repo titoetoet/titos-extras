@@ -1,0 +1,7 @@
+name = "Bookworm"
+version = "1.0.0"
+description = "A large current book, the library beside the week's reading"
+author = "Titos"
+license = "CC0-1.0"
+# Layouts read from a file came with this Titos build.
+min_build = 1614

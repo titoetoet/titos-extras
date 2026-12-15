@@ -1,0 +1,6 @@
+name = "Calm"
+version = "1.0.0"
+description = "A greeting, what you're reading and a few books to start"
+author = "Titos"
+license = "CC0-1.0"
+min_build = 1614

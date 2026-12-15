@@ -1,0 +1,21 @@
+# Few cards and a lot of air: the greeting across the screen (Titos' drawing with the Titos
+# home picture), the current book, then a few books never opened.
+name = "Calm"
+description = "A greeting, what you're reading and a few books to start"
+style = "plain"
+margin = 56
+gap = 36
+top = 36
+bottom = 36
+
+[[row]]
+height = 300
+blocks = [{ kind = "greeting" }]
+
+[[row]]
+height = 400
+blocks = [{ kind = "reading" }]
+
+[[row]]
+min-height = 260
+blocks = [{ kind = "suggestions" }]

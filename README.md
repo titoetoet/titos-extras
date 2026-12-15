@@ -1,6 +1,6 @@
 # Titos Extras
 
-Themes, icon packs, fonts and pictures for [Titos](https://github.com/titoetoet/titos), a home-made
+Themes, home layouts, icon packs, fonts and pictures for [Titos](https://github.com/titoetoet/titos), a home-made
 reading system for the Kindle. Everything here downloads straight to the Kindle, from its
 Settings: no computer, no USB cable.
 
@@ -21,6 +21,28 @@ downloads the packs it uses. **Titos' own look** puts your settings back as they
 
 - **Cozy Wibu**: the Wibu home screen and icons, Literata for books.
 - **Quiet**: the plain Classic library, Titos' own icons, serif everywhere.
+
+### Home layouts
+
+A layout decides where the cards of the home screen go: what you're reading, the shortcuts,
+the library, the week's reading. It brings no pictures: your home picture stays behind it, and
+the drawings come from the icon pack, so any layout goes with any picture and any icons.
+
+<p align="center">
+  <img src="docs/layouts-home.png" alt="Bookworm, Calm and Picnic on the home screen">
+</p>
+
+- **Bookworm**: the book you're reading, large, then the library beside the week's reading.
+- **Calm**: a greeting, your current book and a few books you haven't opened yet. Lots of air.
+- **Picnic**: Wibu's look, with the current book beside the week's reading and a big library.
+
+Settings sketches every layout, even before it's downloaded. Tap one to see it large, then
+**Download and use**.
+
+<p align="center">
+  <img src="docs/settings-layouts.png" width="45%" alt="The Home layout page: each layout sketched">
+  <img src="docs/layout-preview.png" width="45%" alt="Picnic, sketched large, with Download and use">
+</p>
 
 ### Wibu — icon pack
 
@@ -44,8 +66,13 @@ Coming next: pictures for the home screen and the sleep screen.
 ## Getting them on your Kindle
 
 On a Kindle running Titos, open **Settings → Home → Downloads**, pick a pack and tap
-**Download**. Themes are also right in **Home → Theme**, icon packs in **Home → Icons**, fonts in
-**Reading → Fonts**.
+**Download**. Everything about the look is also in **Home → Appearance**: the theme first, then
+the home layout, icons, fonts, pictures and dark mode one by one.
+
+<p align="center">
+  <img src="docs/settings-appearance.png" width="45%" alt="The Appearance page">
+</p>
+
 
 <p align="center">
   <img src="docs/settings-download.png" width="32%" alt="The Icons page, with Wibu ready to download">
@@ -54,18 +81,18 @@ On a Kindle running Titos, open **Settings → Home → Downloads**, pick a pack
 </p>
 
 When a pack has a new version, **Update** shows up beside it. A downloaded pack is used like
-anything of yours: choose the icon pack in **Home → Icons**, the font in the reader's Display
+anything of yours: choose the icon pack in **Appearance → Icons**, the font in the reader's Display
 sheet, a picture in **Home picture** or **Sleep screen**. **Remove** in Downloads takes it away.
 
 ## Safe to install
 
 The list of packs is signed, and the Kindle checks every pack before installing it. Packs hold
-icons, fonts, pictures and settings only: nothing in them ever runs.
+icons, fonts, pictures, layouts and settings only: nothing in them ever runs.
 
 ## Licenses
 
 Every pack says what allows sharing it (in its `pack.toml`, and on the Kindle). Fonts are under
-open licenses such as the SIL Open Font License; icons and pictures are original work.
+open licenses such as the SIL Open Font License; icons, pictures and layouts are original work.
 
 ## Contributing
 

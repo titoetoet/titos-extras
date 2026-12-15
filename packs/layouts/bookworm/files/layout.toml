@@ -1,0 +1,24 @@
+# The book you're reading first and large, the dashboard's shortcuts, then the library on
+# the left, the week's reading and the books added lately on the right.
+name = "Bookworm"
+description = "A large current book, the library beside the week's reading"
+style = "plain"
+margin = 40
+gap = 24
+
+[[row]]
+height = 520
+blocks = [{ kind = "reading" }]
+
+[[row]]
+height = 130
+blocks = [{ kind = "shortcuts" }]
+
+[[row]]
+blocks = [
+  { kind = "library", width = 58 },
+  { kind = "column", blocks = [
+    { kind = "activity", height = 360 },
+    { kind = "recent", min-height = 220 },
+  ] },
+]

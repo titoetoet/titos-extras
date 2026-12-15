@@ -1,0 +1,6 @@
+name = "Picnic"
+version = "1.0.0"
+description = "Wibu's look: the current book beside the week's reading, a big library"
+author = "Titos"
+license = "CC0-1.0"
+min_build = 1614

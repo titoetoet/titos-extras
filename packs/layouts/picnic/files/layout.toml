@@ -1,0 +1,29 @@
+# Wibu's look (rounder cards, the icon pack's drawings) with more room for books: the
+# banner, the current book beside the week's reading, the apps, then the library.
+name = "Picnic"
+description = "Wibu's look: the current book beside the week's reading, a big library"
+style = "wibu"
+margin = 32
+gap = 20
+top = 6
+bottom = 12
+corner-art = true
+
+[[row]]
+height = 190
+gap = 10
+blocks = [{ kind = "banner" }]
+
+[[row]]
+height = 380
+blocks = [
+  { kind = "reading", heading = "Reading", width = 60 },
+  { kind = "activity", art = "insights" },
+]
+
+[[row]]
+height = 140
+blocks = [{ kind = "shortcuts", icons-only = true, apps = ["calendar", "notes", "flashcards", "highlights", "files"] }]
+
+[[row]]
+blocks = [{ kind = "library" }]
