@@ -1,0 +1,9 @@
+requires = ["literata"]
+
+[settings]
+layout = "classic"
+icons = "default"
+system-font = "noto-serif"
+reading-font = "Literata"
+home-picture = "none:"
+dark-mode = false

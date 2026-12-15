@@ -39,9 +39,32 @@ min_build = 0                      # tùy chọn: build Titos thấp nhất dùn
 | `icons` | `ui-*.svg` (tên như `assets/icons` của Titos), `art-*.png` cho layout Wibu | `/mnt/us/icons/<id>/` | Home → Icons |
 | `fonts` | `*.ttf`, `*.otf` (một tầng thư mục con được phép) | `/mnt/us/fonts/<id>/` | Display của trình đọc, Typeface |
 | `pictures` | `home/*.png…` (ảnh nền Home), `sleep/*.png…` (màn hình ngủ) | `/mnt/us/wallpapers/home/`, `…/sleep/` | Home → Home picture; Resting → Sleep screen |
+| `themes` | `theme.toml`, và tranh riêng của theme trong `home/`, `sleep/` | `/mnt/us/.titos-extras/themes/<id>/` | Home → Theme |
 
 File giấy phép (`*.txt`, `*.md`, `LICENSE`, `OFL`) được phép ở mọi gói. File khác loại thì build
 báo lỗi (Titos cũng sẽ bỏ qua nó).
+
+### Theme
+
+`files/theme.toml` ghi các gói theme dùng (tải cùng theme) và các cài đặt nó đặt. Cài đặt nào
+không ghi thì giữ nguyên của người dùng.
+
+```toml
+requires = ["wibu", "literata"]   # id các gói trong repo này
+
+[settings]
+layout = "wibu"                   # classic | dashboard | wibu
+icons = "wibu"                    # id một icon pack (phải có trong requires), hoặc "default"
+system-font = "noto-sans"         # noto-sans | noto-serif | libertinus | sf-pro | segoe-ui
+reading-font = "Literata"         # tên họ font dùng cho sách
+home-picture = "home/hills.png"   # "titos:", "none:" hoặc một tranh của theme trong home/
+sleep-screen = "logo:"            # "logo:", "cover:" hoặc một tranh của theme trong sleep/
+dark-mode = false
+```
+
+`tools/build.py` kiểm tra file này (gói trong `requires` có tồn tại, layout và font hợp lệ,
+tranh có trong theme). Trên Kindle, lần đầu chọn theme thì cài đặt cũ được lưu lại; **Titos' own
+look** trả lại chúng.
 
 Quy định cho icon: xem `docs/icon-packs/wibu-brief.md` trong repo Titos (SVG 24×24, chỉ hình
 khối đen trắng, không chữ, không ảnh nhúng, không style). `tools/build.py` từ chối SVG có

@@ -24,7 +24,10 @@ import tomllib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKS = os.path.join(ROOT, "packs")
 FORMAT = 1
-KINDS = ("icons", "fonts", "pictures")
+KINDS = ("themes", "icons", "fonts", "pictures")
+LAYOUTS = ("classic", "dashboard", "wibu")
+SYSTEM_FONTS = ("noto-sans", "noto-serif", "libertinus", "sf-pro", "segoe-ui")
+THEME_SETTINGS = ("layout", "icons", "system-font", "reading-font", "home-picture", "sleep-screen", "dark-mode")
 MAX_SIZE = 256 * 1024 * 1024
 ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 VERSION = re.compile(r"^[0-9A-Za-z.+-]{1,32}$")
@@ -48,9 +51,45 @@ def allowed(kind, name):
         return len(parts) == 1 and ((base.startswith("ui-") and ext == ".svg") or (base.startswith("art-") and ext == ".png") or is_license(name))
     if kind == "fonts":
         return len(parts) <= 2 and (ext in (".ttf", ".otf") or is_license(name))
+    picture = len(parts) == 2 and parts[0] in ("home", "sleep") and ext in PICTURES
     if kind == "pictures":
-        return len(parts) == 2 and parts[0] in ("home", "sleep") and ext in PICTURES
+        return picture
+    if kind == "themes":
+        return (len(parts) == 1 and (base == "theme.toml" or is_license(name))) or picture
     return False
+
+
+def check_theme(folder, names, all_ids):
+    """theme.toml: what Titos' Settings reads (ui::extras::Theme)."""
+    path = os.path.join(folder, "files", "theme.toml")
+    if "theme.toml" not in names:
+        return [f"{folder}/files: a theme needs theme.toml"]
+    try:
+        with open(path, "rb") as f:
+            t = tomllib.load(f)
+    except tomllib.TOMLDecodeError as e:
+        return [f"{path}: {e}"]
+    errors = []
+    for r in t.get("requires", []):
+        if r not in all_ids:
+            errors.append(f"{path}: requires “{r}”, which isn't a pack here")
+    s = t.get("settings", {})
+    for k in s:
+        if k not in THEME_SETTINGS:
+            errors.append(f"{path}: `{k}` isn't a setting a theme sets ({', '.join(THEME_SETTINGS)})")
+    if "layout" in s and s["layout"] not in LAYOUTS:
+        errors.append(f"{path}: layout is one of {', '.join(LAYOUTS)}")
+    if "system-font" in s and s["system-font"] not in SYSTEM_FONTS:
+        errors.append(f"{path}: system-font is one of {', '.join(SYSTEM_FONTS)}")
+    if "icons" in s and s["icons"] != "default" and s["icons"] not in t.get("requires", []):
+        errors.append(f"{path}: icons “{s['icons']}”: put it in `requires` too, so that it's downloaded")
+    if "dark-mode" in s and not isinstance(s["dark-mode"], bool):
+        errors.append(f"{path}: dark-mode is true or false")
+    for key, folder_name, specials in (("home-picture", "home", ("titos:", "none:")), ("sleep-screen", "sleep", ("logo:", "cover:"))):
+        v = s.get(key)
+        if v is not None and v not in specials and not (v.startswith(folder_name + "/") and v in names):
+            errors.append(f"{path}: {key} is {', '.join(specials)} or one of the theme's pictures in {folder_name}/")
+    return errors
 
 
 def files_of(folder):
@@ -147,6 +186,7 @@ def main(argv):
     args = [a for a in argv if not a.startswith("--")]
     out = os.path.abspath(args[0]) if args else os.path.join(ROOT, "dist")
     errors, entries, seen = [], [], set()
+    all_ids = {pack_id for _, pack_id, _ in packs()}
     for kind, pack_id, folder in packs():
         if kind not in KINDS:
             errors.append(f"packs/{kind}: not a kind Titos knows ({', '.join(KINDS)})")
@@ -155,6 +195,8 @@ def main(argv):
             errors.append(f"{folder}: another pack has the id {pack_id}")
         seen.add(pack_id)
         meta, names, errs = check(kind, pack_id, folder)
+        if kind == "themes" and names is not None:
+            errs += check_theme(folder, names, all_ids)
         errors += errs
         if errs or only_check:
             continue

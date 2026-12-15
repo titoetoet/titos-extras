@@ -1,6 +1,6 @@
 # Titos Extras
 
-Icon packs, fonts and pictures for [Titos](https://github.com/titoetoet/titos), a home-made
+Themes, icon packs, fonts and pictures for [Titos](https://github.com/titoetoet/titos), a home-made
 reading system for the Kindle. Everything here downloads straight to the Kindle, from its
 Settings: no computer, no USB cable.
 
@@ -9,6 +9,18 @@ Settings: no computer, no USB cable.
 </p>
 
 ## The packs
+
+### Themes
+
+A theme sets the home screen's layout, the icons, the fonts and the pictures in one go, and
+downloads the packs it uses. **Titos' own look** puts your settings back as they were.
+
+<p align="center">
+  <img src="docs/settings-themes.png" width="45%" alt="The Themes page: Cozy Wibu in use, Quiet beside it">
+</p>
+
+- **Cozy Wibu**: the Wibu home screen and icons, Literata for books.
+- **Quiet**: the plain Classic library, Titos' own icons, serif everywhere.
 
 ### Wibu — icon pack
 
@@ -27,13 +39,13 @@ A serif made for reading on screens, with its italic. It covers Vietnamese too.
   <img src="docs/literata.png" width="80%" alt="Literata, regular and italic">
 </p>
 
-Coming next: pictures for the home screen and the sleep screen, and themes (icons, pictures, a
-font and settings, all in one).
+Coming next: pictures for the home screen and the sleep screen.
 
 ## Getting them on your Kindle
 
 On a Kindle running Titos, open **Settings → Home → Downloads**, pick a pack and tap
-**Download**. Icon packs are also right in **Home → Icons**, fonts in **Reading → Fonts**.
+**Download**. Themes are also right in **Home → Theme**, icon packs in **Home → Icons**, fonts in
+**Reading → Fonts**.
 
 <p align="center">
   <img src="docs/settings-download.png" width="32%" alt="The Icons page, with Wibu ready to download">
@@ -48,7 +60,7 @@ sheet, a picture in **Home picture** or **Sleep screen**. **Remove** in Download
 ## Safe to install
 
 The list of packs is signed, and the Kindle checks every pack before installing it. Packs hold
-icons, fonts and pictures only: nothing in them ever runs.
+icons, fonts, pictures and settings only: nothing in them ever runs.
 
 ## Licenses
 

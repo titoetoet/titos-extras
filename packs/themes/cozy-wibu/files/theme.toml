@@ -1,0 +1,9 @@
+requires = ["wibu", "literata"]
+
+[settings]
+layout = "wibu"
+icons = "wibu"
+system-font = "noto-sans"
+reading-font = "Literata"
+home-picture = "titos:"
+dark-mode = false
