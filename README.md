@@ -1,38 +1,60 @@
 # Titos Extras
 
-Icon pack, font và tranh cho [Titos](https://github.com/titoetoet/titos), giao diện đọc sách
-tự làm cho Kindle. Mọi gói ở đây tải được thẳng trên Kindle, không cần máy tính hay cáp USB.
+Icon packs, fonts and pictures for [Titos](https://github.com/titoetoet/titos), a home-made
+reading system for the Kindle. Everything here downloads straight to the Kindle, from its
+Settings: no computer, no USB cable.
 
-## Có gì
+<p align="center">
+  <img src="docs/wibu-home.png" width="45%" alt="Titos' Wibu home screen with the Wibu icon pack">
+</p>
 
-| Gói | Loại | Mô tả |
-|---|---|---|
-| **Wibu** | Icon pack | 152 icon vẽ tay kiểu manga, kèm tranh cho trang chủ Wibu |
-| **Literata** | Font | Font có chân thiết kế để đọc trên màn hình, có cả chữ nghiêng |
+## The packs
 
-Sắp có thêm: tranh nền và màn hình ngủ, theme (trọn bộ icon, tranh, font và cài đặt).
+### Wibu — icon pack
 
-## Tải về Kindle
+152 hand-drawn manga icons, one for every icon in Titos, starring a small forest creature.
+They come with the drawings of the Wibu home screen (above).
 
-Trên Kindle chạy Titos, mở **Settings → Home → Downloads**, chọn gói rồi bấm **Download**.
-Icon pack cũng có ngay trong **Home → Icons**, font trong **Reading → Fonts**.
+<p align="center">
+  <img src="docs/wibu-icons.png" alt="A few of the Wibu icons, each at full and small size">
+</p>
 
-Khi một gói có phiên bản mới, cạnh nó hiện nút **Update**.
+### Literata — font
 
-Gói đã tải dùng như đồ của bạn: icon pack chọn trong **Home → Icons**, font chọn trong phần
-Display của trình đọc, tranh chọn trong **Home picture** hoặc **Sleep screen**. Không cần nữa thì
-bấm **Remove** trong Downloads.
+A serif made for reading on screens, with its italic. It covers Vietnamese too.
 
-## An toàn
+<p align="center">
+  <img src="docs/literata.png" width="80%" alt="Literata, regular and italic">
+</p>
 
-Danh sách gói được ký số, và Kindle kiểm tra từng gói trước khi cài. Gói chỉ chứa icon, font và
-tranh, không chứa chương trình nào chạy trên máy.
+Coming next: pictures for the home screen and the sleep screen, and themes (icons, pictures, a
+font and settings, all in one).
 
-## Bản quyền
+## Getting them on your Kindle
 
-Mỗi gói ghi rõ giấy phép của nó (trong `pack.toml`, hiện cả trên Kindle). Font dùng giấy phép
-mở như SIL Open Font License; icon và tranh là tác phẩm tự làm.
+On a Kindle running Titos, open **Settings → Home → Downloads**, pick a pack and tap
+**Download**. Icon packs are also right in **Home → Icons**, fonts in **Reading → Fonts**.
 
-## Đóng góp
+<p align="center">
+  <img src="docs/settings-download.png" width="32%" alt="The Icons page, with Wibu ready to download">
+  <img src="docs/settings-update.png" width="32%" alt="Wibu installed, with Update beside it">
+  <img src="docs/settings-downloads.png" width="32%" alt="The Downloads page: Remove and Download">
+</p>
 
-Muốn thêm hoặc sửa một gói: xem [CONTRIBUTING.md](CONTRIBUTING.md).
+When a pack has a new version, **Update** shows up beside it. A downloaded pack is used like
+anything of yours: choose the icon pack in **Home → Icons**, the font in the reader's Display
+sheet, a picture in **Home picture** or **Sleep screen**. **Remove** in Downloads takes it away.
+
+## Safe to install
+
+The list of packs is signed, and the Kindle checks every pack before installing it. Packs hold
+icons, fonts and pictures only: nothing in them ever runs.
+
+## Licenses
+
+Every pack says what allows sharing it (in its `pack.toml`, and on the Kindle). Fonts are under
+open licenses such as the SIL Open Font License; icons and pictures are original work.
+
+## Contributing
+
+To add or update a pack, see [CONTRIBUTING.md](CONTRIBUTING.md).
