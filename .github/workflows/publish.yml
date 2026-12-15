@@ -1,0 +1,64 @@
+# Builds every pack and publishes the catalog: the `catalog` release of this repository, which
+# Titos reads (Settings → Home → Downloads). On a pull request: only checks the packs.
+name: Catalog
+
+on:
+  push:
+    branches: [main]
+    paths: ["packs/**", "tools/**", ".github/workflows/publish.yml"]
+  pull_request:
+    paths: ["packs/**", "tools/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the packs
+        run: python3 tools/build.py --check
+
+      - name: Build
+        if: github.event_name != 'pull_request'
+        run: python3 tools/build.py dist
+
+      # Signed when the repository has the key (tools/setup-signing.sh). Titos refuses an
+      # unsigned catalog once its deploy/titos-extras.pub holds the public key.
+      - name: Sign
+        if: github.event_name != 'pull_request'
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          if [ -z "$MINISIGN_SECRET_KEY" ]; then
+            echo "::warning::No MINISIGN_SECRET_KEY secret: the catalog isn't signed (tools/setup-signing.sh)."
+            exit 0
+          fi
+          sudo apt-get install -y -q minisign >/dev/null
+          umask 077
+          printf '%s\n' "$MINISIGN_SECRET_KEY" > "$RUNNER_TEMP/extras.key"
+          minisign -S -s "$RUNNER_TEMP/extras.key" -m dist/index.json -t "titos-extras catalog $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          rm -f "$RUNNER_TEMP/extras.key"
+
+      - name: Publish
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view catalog >/dev/null 2>&1 || gh release create catalog --title "Catalog" --latest=false \
+            --notes "The packs Titos downloads (Settings → Home → Downloads). Rebuilt by every push to main."
+          # The packs first, the index last: a Kindle never reads an index whose packs aren't there yet.
+          gh release upload catalog dist/*.tar.gz --clobber
+          gh release upload catalog dist/index.json* --clobber
+          # Versions no longer in the index.
+          keep=$(cd dist && ls)
+          gh release view catalog --json assets --jq '.assets[].name' | while read -r name; do
+            echo "$keep" | grep -qxF "$name" || gh release delete-asset catalog "$name" --yes
+          done
